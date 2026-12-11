@@ -270,7 +270,7 @@ excludes `.env` and the data folders, so it never overwrites the secrets or the 
 
 ```bash
 rsync -a --exclude .env --exclude .git --exclude site/data --exclude backups \
-	--exclude .DS_Store --exclude __pycache__ ~/my-tnb/ server:my-tnb/
+	--exclude .DS_Store --exclude __pycache__ ~/my-tnb/ server:/srv/my-tnb/
 ```
 
 `server` is an SSH shortcut (`Host` entry in `~/.ssh/config`) for the server.
