@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" id="themeColor" content="#f3f4f2">
+<meta name="theme-color" id="themeColor" content="#f3f5f8">
 <script>
 // Theme choice (system / light / dark) is kept per device. Runs in <head> so the page never flashes the wrong theme.
 const systemDark=matchMedia('(prefers-color-scheme:dark)');
@@ -11,7 +11,7 @@ const themePref=()=>localStorage.getItem('theme')||'system';
 function applyTheme(){
  const pref=themePref(),dark=pref==='system'?systemDark.matches:pref==='dark';
  document.documentElement.dataset.theme=dark?'dark':'light';
- document.getElementById('themeColor').content=dark?'#101211':'#f3f4f2';
+ document.getElementById('themeColor').content=dark?'#0e1a2b':'#f3f5f8';
 }
 applyTheme();
 systemDark.addEventListener('change',applyTheme);
@@ -32,177 +32,175 @@ systemDark.addEventListener('change',applyTheme);
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
-@font-face{font-family:'IBM Plex Sans';font-weight:400 600;font-display:swap;src:url(fonts/plex-sans.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(fonts/plex-mono-400.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(fonts/plex-mono-500.woff2) format('woff2')}
-/* Layout: header + KPI strip, one wide daily chart, then weekday pattern + bill history side by side; stacks on phones. */
+@font-face{font-family:'Bricolage Grotesque';font-weight:400 700;font-stretch:75% 100%;font-display:swap;src:url(fonts/bricolage-grotesque.woff2) format('woff2')}
 :root{
  color-scheme:light;
- --bg:#f3f4f2; --surface:#fdfdfc; --sunk:#eceeeb; --border:#dfe2de; --grid:#e7e9e5;
- --text:#0f1211; --text2:#4d5450; --muted:#848b86;
- --series:#2a78d6; --series-soft:#a9c8ee; --series-weekend:#7a5bd0; --accent:#2a78d6; --accent-ink:#ffffff;
- --good:#0f7b4b; --good-bg:#e2f3ea; --warn:#a15c00; --warn-bg:#fff4e0; --note:#9aa9bb;
- --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
- --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
- --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+ --bg:#f3f5f8;--surface:#fff;--sunk:#f8f9fb;--ink:#0f2238;--mute:#586579;--faint:#b4bcc8;--rule:#d5dbe3;--axis:#c3cddb;
+ --blue:#1d5fd6;--on-blue:#fff;--amber:#ffc533;--deep:#e08a00;--red:#cf1f2e;--red-faint:#ecaab0;
+ --green:#0e6b4e;--on-green:#fff;--warn:#a15c00;
+ --est:color-mix(in srgb,var(--amber) 45%,var(--surface));
+ --ease-out:cubic-bezier(.23,1,.32,1);
 }
 :root[data-theme="dark"]{
  color-scheme:dark;
- --bg:#101211; --surface:#181b1a; --sunk:#131615; --border:#2a2f2c; --grid:#232725;
- --text:#f4f6f5; --text2:#c0c6c2; --muted:#8a918c;
- --series:#3987e5; --series-soft:#28507d; --series-weekend:#9a7ff0; --accent:#3987e5;
- --good:#4cc38a; --good-bg:#14291f; --warn:#f0b24a; --warn-bg:#2d2414; --note:#55637a}
+ --bg:#0e1a2b;--surface:#16253a;--sunk:#111e31;--ink:#eef2f7;--mute:#8fa0b8;--faint:#4b5f7d;--rule:#283a54;--axis:#34465f;
+ --blue:#6ea8ff;--on-blue:#0e1a2b;--amber:#ffb833;--deep:#f07f13;--red:#ff6b6b;--red-faint:#7d3f4b;
+ --green:#3fae8a;--on-green:#06231a;--warn:#f0b24a;
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--body);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-.wrap{max-width:1080px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px 12px}
-#themeSeg button{display:grid;place-items:center;width:36px;padding:0}
-h1{font-weight:600;font-size:28px;line-height:1.15;margin:2px 0 0;text-wrap:balance}
-.meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:5px 12px}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--good)}
-.live.stale{color:var(--warn);background:var(--warn-bg);border-color:transparent}
-.live.stale i{background:var(--warn)}
-.fetch{font-size:13px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:5px 12px}
-.fetch:disabled{opacity:.6;cursor:progress}
-.fetchMsg{font-size:13px;color:var(--warn)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:852px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:22px;font-size:13px;color:var(--mute)}
+h1{font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);margin:0}
+.live.stale,.fetchMsg{color:var(--warn)}
+.fetchMsg{flex-basis:100%;order:1}
 .fetchMsg:empty{display:none}
-select{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
-button{font:inherit;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.kpis{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-.kpi{background:var(--surface);padding:16px 18px;min-width:0}
-.kpi .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
-.kpi .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:28px;font-weight:500;line-height:1.2;margin-top:6px;white-space:nowrap}
-.kpi .v small{font-size:max(11px,.55em);color:var(--text2);font-weight:400;margin-right:3px}
-.kpi.hero .v{font-size:40px}
-.kpi .s{font-size:13px;color:var(--muted);margin-top:2px}
-.delta{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:8px;margin-top:8px}
-.delta.down{color:var(--good);background:var(--good-bg)}
-.delta.up{color:var(--warn);background:var(--warn-bg)}
-.prog{height:4px;border-radius:99px;background:var(--sunk);margin-top:14px;overflow:hidden}
-.prog i{display:block;height:100%;border-radius:99px;background:var(--accent)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;min-width:0}
-.card h2{font-size:16px;font-weight:600;margin:0}
-.card .hint{font-size:13px;color:var(--muted);margin:2px 0 0}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.bar .grow{margin-right:auto;min-width:0}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.controls{display:flex;flex-wrap:wrap;gap:10px}
-.seg button{border:0;min-height:34px;padding:6px 11px;font-size:13px;color:var(--text2);background:transparent;outline-offset:-2px;transition:background-color .15s ease,color .15s ease,transform .16s var(--ease-out)}
-.seg button:active:not(:disabled),.note .save:active:not(:disabled){transform:scale(.97)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.seg button:disabled{opacity:.4;cursor:not-allowed}
-.chart{position:relative;margin-top:12px}
-.chart svg{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-.axis text{fill:var(--muted);font-size:11px;font-family:var(--mono)}
-.ref{stroke:var(--text2);stroke-dasharray:4 4}
-.reflabel{fill:var(--text2);font-size:11px;font-family:var(--mono);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
-.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--surface);padding:7px 10px;border-radius:8px;font-size:12px;line-height:1.4;width:max-content;max-width:min(240px,calc(100vw - 56px));opacity:0;transform:translate(-50%,calc(-100% - 8px));transition:opacity .125s ease-out;z-index:2}
+select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:5px 10px;max-width:100%}
+.fetch{position:relative;margin-left:auto;border:1px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--surface);color:var(--ink)}
+.fetch:disabled{opacity:.6;cursor:progress}
+.seg{display:flex;border:1px solid var(--rule);border-radius:999px;background:var(--surface);padding:2px;font-size:12px}
+.seg button{position:relative;padding:4px 10px;border-radius:999px;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg svg{display:block;height:17px}
+
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
+h2{font-weight:650;font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:0}
+#calTitle{font-size:40px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+.nav>button{position:relative;width:32px;height:32px;border:1px solid var(--rule);border-radius:50%;background:var(--surface);font-size:17px;line-height:1}
+.nav>button:disabled{opacity:.35;cursor:default}
+.say{margin:0 0 14px;color:var(--mute)}
+.hint{margin:10px 0 0;font-size:13px;color:var(--mute)}
+
+.dow,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow span{font-size:12px;font-weight:600;padding:0 0 6px 7px;color:var(--mute)}
+.dow span:first-child{color:var(--red)}
+.week{--num:34px;--cell:92px;--lane:19px;--band:calc(var(--lanes)*var(--lane) + min(var(--lanes),1)*6px);position:relative;border-left:1px solid var(--rule)}
+.week:first-child{border-top:1px solid var(--rule)}
+.cell{position:relative;height:calc(var(--cell) + var(--band));background:var(--surface);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow:hidden}
+.cell:focus-visible{outline-offset:-3px}
+.cell .fill{position:absolute;left:0;right:0;bottom:var(--band);height:calc((var(--cell) - var(--num))*var(--k));background:var(--amber);transform-origin:50% 100%}
+.cell .fill.hot{background:var(--deep)}
+.cell .fill.est{background:var(--est)}
+.cell b{position:absolute;left:7px;top:4px;font-size:27px;line-height:1;font-weight:700;font-stretch:75%}
+.cell span{position:absolute;right:6px;top:8px;font-size:11px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell u{text-decoration:none}
+.cell.sun b{color:var(--red)}
+.cell.out{background:var(--sunk)}
+.cell.out b,.cell.out span,.cell.out .fill{opacity:.4}
+.cell.none b{color:var(--faint)}
+.cell.sun.none b{color:var(--red-faint)}
+.cell.today::after,.cell.picked::after{content:"";position:absolute;inset:0;border:2px solid var(--ink)}
+.cell.picked::after{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 22%,transparent)}
+.cell.newbill::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue);z-index:1}
+.cell.newbill b{left:11px}
+.cell em{position:absolute;left:11px;bottom:calc(var(--band) + 5px);font-size:10px;line-height:1;font-weight:600;font-style:normal;background:var(--blue);color:var(--on-blue);padding:3px 5px;border-radius:2px;white-space:nowrap}
+.strip{position:absolute;z-index:1;bottom:calc(4px + var(--at)*var(--lane));left:calc(var(--from)/7*100% + 4px);width:calc(var(--span)/7*100% - 8px);height:calc(var(--lane) - 2px);line-height:calc(var(--lane) - 2px);background:var(--green);color:var(--on-green);font-size:11px;font-weight:600;padding:0 6px;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enter .fill{animation:pour .6s var(--ease-out) backwards}
+@keyframes pour{from{transform:scaleY(0)}}
+
+section{border-top:1px solid var(--rule);padding-top:16px;margin-top:22px}
+section .head{margin-bottom:12px}
+.chart{position:relative}
+.scroll{overflow-x:auto}
+.tl{position:relative;min-width:640px}
+.cyc{position:relative;height:40px}
+.cyc div{position:absolute;top:0;padding-left:6px;font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden}
+.cyc b{display:block;color:var(--ink);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.cyc .now b{color:var(--blue)}
+.cyc i{position:absolute;top:0;width:1px;height:171px;background:var(--axis)}
+.bars{position:relative;display:flex;align-items:flex-end;height:131px;gap:1px;border-bottom:1px solid var(--axis);-webkit-tap-highlight-color:transparent}
+.bars i{flex:1;min-width:0;background:var(--amber);border-radius:1px 1px 0 0}
+.bars .we{background:var(--deep)}
+.bars .est{background:var(--est)}
+.bars .todo{background:var(--axis);height:3px}
+.bars .dim{opacity:.22}
+.mon{position:relative;height:22px}
+.mon span{position:absolute;top:5px;font-size:11px;color:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;font-size:12px;line-height:1.4;width:max-content;max-width:min(240px,calc(100vw - 56px));overflow-wrap:anywhere;opacity:0;transform:translate(-50%,calc(-100% - 8px));transition:opacity .125s ease-out;z-index:2}
 .tip b{font-weight:600}
-.sel{fill:var(--accent);opacity:.22;pointer-events:none}
-.val{fill:var(--text2);font-size:11px;font-family:var(--mono);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
-.ghost{fill:none;stroke:var(--series);stroke-width:1.5;stroke-dasharray:4 3;opacity:.8}
-.marklabel{fill:var(--text2);font-size:11px;font-weight:500;font-family:var(--body)}
-.noteDlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:14px;background:transparent;color:var(--text);overflow:auto}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags:empty{display:none}
+.tag{position:relative;display:flex;gap:5px;align-items:baseline;max-width:100%;white-space:nowrap;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:13px;line-height:1.35}
+.tag b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tag span{color:var(--mute);font-size:12px}
+.tag[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.tag[aria-pressed="true"] span{color:inherit;opacity:.85}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.empty{padding:36px 8px;text-align:center;color:var(--mute)}
+.foot{font-size:12px;color:var(--mute);margin:22px 0 0}
+
+.noteDlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:14px;background:transparent;color:var(--ink);overflow:auto}
 .noteDlg::backdrop{background:rgba(0,0,0,.45)}
-.note{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.note{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.note{opacity:0;transform:translateY(-4px)}}
-.note .head{display:flex;align-items:center;gap:6px}
-.note .when{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.35;color:var(--text2)}
-.note .when b{font-size:14px;color:var(--text)}
-.icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.note :focus-visible{outline-offset:-2px}
+.note .top{display:flex;align-items:center;gap:6px}
+.note .when{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.35;color:var(--mute)}
+.note .when b{font-size:17px;font-weight:650;color:var(--ink)}
+.icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule)}
 .icon:disabled{opacity:.35;cursor:default}
 .chips{display:flex;flex-direction:column;gap:6px}
 .chips:empty{display:none}
-.chip{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;text-align:left;font-size:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.chip{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;text-align:left;font-size:14px;border-radius:10px;border:1px solid var(--rule)}
 .chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip small{margin-left:auto;flex:none;font-size:12px;color:var(--muted)}
+.chip small{margin-left:auto;flex:none;font-size:12px;color:var(--mute)}
 /* 16px stops iOS from zooming the page when a field is focused */
-.note input:not([type=checkbox]){width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.note input:not([type=checkbox]){width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:8px 10px}
 .note input:disabled{opacity:.5}
 .note .dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.note .field{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;color:var(--text2)}
-.note .open{grid-column:1/-1;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--text)}
-.note .open input{width:22px;height:22px;flex:none}
-.note .stat{font-size:13px;color:var(--text2)}
+.note .field{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;color:var(--mute)}
+.note .open{grid-column:1/-1;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.note .open input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+.note .stat{font-size:13px;color:var(--mute)}
 .note .stat:empty,.note .msg:empty{display:none}
 .note .actions{display:flex;gap:8px}
-.note .save{flex:1;min-height:44px;padding:8px 16px;font-size:15px;font-weight:500;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);transition:transform .16s var(--ease-out),filter .15s ease}
+.note .save{flex:1;min-height:44px;padding:8px 16px;font-weight:600;border-radius:999px;background:var(--blue);color:var(--on-blue);transition:transform .16s var(--ease-out),filter .15s ease}
+.note .save:active:not(:disabled){transform:scale(.97)}
 .note .save:disabled{opacity:.5}
-.note .del{min-height:44px;padding:8px 16px;font-size:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--warn)}
+.note .save:focus-visible{outline-offset:2px}
+.note .del{min-height:44px;padding:8px 16px;font-size:14px;border-radius:999px;border:1px solid var(--rule);color:var(--warn)}
 .note .msg{font-size:13px;color:var(--warn)}
-#daily{scroll-margin-top:12px}
-.span{cursor:pointer}
-.span .hit{stroke:transparent;stroke-width:26px}
-td.memo{text-align:left;font-family:var(--body);white-space:normal;min-width:140px}
-.line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.stack{display:flex;gap:2px;height:14px;border-radius:99px;overflow:hidden;margin:16px 0 4px}
-.parts{list-style:none;margin:0;padding:0;font-size:14px}
-.parts li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--grid)}
-.parts li:last-child{border-bottom:0}
-.parts .n{margin-right:auto;min-width:0}
-.parts small{display:block;font-size:12px;color:var(--muted)}
-.parts .a{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.parts .p{width:40px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text2);margin-top:10px}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.sw.dash{height:0;width:14px;border-top:1.5px dashed var(--text2);vertical-align:3px}
-.sw.outline{background:none;border:1.5px dashed var(--series)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-details summary{cursor:pointer;font-weight:600;padding:8px 0;margin:-8px 0}
-.tablewrap{overflow:auto;margin-top:16px;max-height:420px;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:7px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
-td{font-family:var(--mono);font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--text2);font-weight:500;position:sticky;top:0;background:var(--surface)}
-.pill{display:inline-block;font-family:var(--body);font-size:11px;padding:1px 7px;border-radius:99px;background:var(--sunk);color:var(--text2)}
-.empty{padding:36px 8px;text-align:center;color:var(--text2)}
-.foot{font-size:12px;color:var(--muted);margin:0}
-@media (max-width:820px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.hero{grid-column:1/-1}.split{grid-template-columns:minmax(0,1fr)}}
-/* phones: tighter gutters, full-width chart controls, bigger tap targets */
-@media (max-width:560px){
- .wrap{padding-top:20px;padding-bottom:40px;gap:12px}
- .card{padding:14px}.kpi{padding:14px 12px}.split{gap:12px}
- .kpi:not(.hero) .v{font-size:19px}.kpi .s{font-size:12px}
- header{grid-template-columns:minmax(0,1fr) auto}
- .meta{grid-column:1/-1;grid-row:2}
- .controls{width:100%;justify-content:space-between}
- .seg button{min-height:40px;padding:6px 16px;font-size:14px}
- #themeSeg button{width:40px}
- th,td{padding:7px 8px}
- select{font-size:16px;min-height:40px}
- .fetch{min-height:40px;padding:6px 16px;font-size:14px}
-}
-@media (max-width:420px){.kpi.hero .v{font-size:34px}.kpi:not(.hero) .v{font-size:17px}.kpi:not(.hero){padding:12px 10px}h1{font-size:24px}}
 
+@media (max-width:560px){
+ .wrap{padding-top:16px;padding-bottom:40px}
+ .fetch{margin-left:0}
+ #themeSeg{margin-left:auto}
+ select{font-size:16px;min-height:44px}
+ /* small controls keep their size and get an invisible 44px tap area */
+ .fetch::after,.seg button::after,.nav>button::after,.tag::after{content:"";position:absolute;inset:-10px 0}
+ .nav>button::after{inset:-7px}
+ #themeSeg button{padding:4px 12px}
+ .head{column-gap:8px}
+ .nav{gap:12px}
+ /* "September 2026" and the arrows must share one row, or the arrows jump away between two taps */
+ #calTitle{font-size:clamp(18px,calc((100vw - 217px)/7.85),22px)}
+ h2{font-size:20px}
+ .week{--num:38px;--cell:72px;--lane:26px}
+ .cell b{font-size:21px;left:4px}
+ .cell.newbill b,.cell.newbill span{left:8px}
+ .cell em{left:7px;font-size:9px;padding:2px 3px}
+ .cell span{font-size:9px;top:26px;left:4px;right:auto}
+ .cell u{display:none}
+ .tags{flex-wrap:nowrap;overflow-x:auto;margin-top:0;padding:10px 0}
+ .tag{flex:none}
+}
 /* hover feedback only where there is a real pointer: touch screens fire hover on tap */
 @media (hover:hover) and (pointer:fine){
- .seg button:not([aria-pressed="true"]):not(:disabled):hover{background:var(--sunk);color:var(--text)}
- .note .save:not(:disabled):hover{filter:brightness(1.1)}
- details summary:hover{color:var(--accent)}
+ .seg button:not([aria-pressed="true"]):hover{color:var(--ink)}
+ .fetch:not(:disabled):hover,.nav>button:not(:disabled):hover,.icon:not(:disabled):hover,.chip:hover,.tag[aria-pressed="false"]:hover{border-color:var(--mute)}
+ button.cell:hover{background:color-mix(in srgb,var(--blue) 8%,var(--surface))}
+ .note .save:not(:disabled):hover,.strip:hover{filter:brightness(1.1)}
 }
-
-/* ---------- motion: plays once when data first lands or the view changes, never on plain re-renders ---------- */
-.wrap>:not(header){opacity:0}
-.wrap.ready>:not(header){opacity:1;animation:rise .45s var(--ease-out) backwards}
-.wrap.ready>:nth-child(3){animation-delay:50ms}.wrap.ready>:nth-child(4){animation-delay:100ms}
-.wrap.ready>:nth-child(5){animation-delay:150ms}.wrap.ready>:nth-child(n+6){animation-delay:200ms}
-.enter .bars path{transform-box:fill-box;transform-origin:50% 100%;animation:grow .45s var(--ease-out) backwards;animation-delay:calc(var(--i)*var(--stagger))}
-.enter .val,.enter .ref,.enter .reflabel,.enter .marks{animation:fade .3s ease-out .3s backwards}
-/* line chart: a cover the colour of the card slides off to the right, so the lines draw in left to right */
-.chart.reveal::after{content:"";position:absolute;inset:0 0 26px var(--ml);z-index:1;pointer-events:none;background:var(--surface);transform-origin:100% 50%;animation:uncover .7s var(--ease-in-out) forwards}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@keyframes grow{from{transform:scaleY(0)}}
-@keyframes fade{from{opacity:0}}
-@keyframes uncover{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){
- .wrap.ready>:not(header),.enter .bars path,.enter .val,.enter .ref,.enter .reflabel,.enter .marks{animation:none}
- .chart.reveal::after{display:none}
- .seg button,.note .save,.note{transition:none}
- .seg button:active,.note .save:active{transform:none}
+ .enter .fill{animation:none}
+ .note .save,.note,.tip{transition:none}
+ .note .save:active{transform:none}
 }
 </style>
 </head>
@@ -210,29 +208,37 @@ th{color:var(--text2);font-weight:500;position:sticky;top:0;background:var(--sur
 <div class="wrap">
  <header>
   <h1 id="title">Rumah Power Log</h1>
-  <div class="meta">
-   <select id="acctSel" aria-label="Account" hidden></select>
-   <span class="live" id="live" hidden><i></i><span id="liveText"></span></span>
-   <button type="button" class="fetch" id="fetchBtn">Fetch now</button>
-   <span class="fetchMsg" id="fetchMsg" role="status"></span>
-  </div>
+  <span class="live" id="live" hidden></span>
+  <select id="acctSel" aria-label="Account" hidden></select>
+  <button type="button" class="fetch" id="fetchBtn">Fetch now</button>
   <div class="seg" id="themeSeg" role="group" aria-label="Theme"><button type="button" data-v="system" aria-label="System theme" title="System"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-v="light" aria-label="Light theme" title="Light"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-v="dark" aria-label="Dark theme" title="Dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+  <span class="fetchMsg" id="fetchMsg" role="status"></span>
  </header>
 
- <section class="kpis" id="kpis" aria-label="Summary"></section>
+ <p class="empty" id="empty" hidden></p>
+ <main id="main" hidden>
+  <div class="head"><h2 id="calTitle" aria-live="polite"></h2>
+   <div class="nav"><div class="seg" id="metricSeg" role="group" aria-label="Show"><button type="button" data-v="rm">RM</button><button type="button" data-v="kwh">kWh</button></div>
+   <button type="button" id="calPrev" aria-label="Previous month">‹</button><button type="button" id="calNext" aria-label="Next month">›</button></div></div>
+  <p class="say" id="say"></p>
+  <div class="dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+  <div id="cal" role="group" aria-labelledby="calTitle"></div>
+  <p class="hint" id="calHint"></p>
 
- <section class="card">
-  <div class="bar">
-   <div class="grow"><h2 id="dailyTitle">Daily Cost</h2><p class="hint" id="dailyHint"></p></div>
-   <div class="controls">
-   <div class="seg" id="metricSeg" role="group" aria-label="Measure"><button type="button" data-v="rm" aria-pressed="true">RM</button><button type="button" data-v="kwh" aria-pressed="false">kWh</button></div>
-   <div class="seg" id="rangeSeg" role="group" aria-label="Range"><button type="button" data-v="30" aria-pressed="true">30d</button><button type="button" data-v="90" aria-pressed="false">90d</button><button type="button" data-v="0" aria-pressed="false">All</button></div>
+  <section>
+   <div class="head"><h2 id="stripTitle"></h2></div>
+   <div class="chart" id="strip">
+    <div class="scroll" id="scroll"><div class="tl"><div class="cyc" id="cycles"></div><div class="bars" id="bars" role="img"></div><div class="mon" id="monthNames"></div></div></div>
+    <div class="tip" id="tip"></div>
    </div>
-  </div>
-  <div class="chart" id="daily"><div class="tip"></div></div>
+   <div class="tags" id="tags" role="group" aria-label="Notes"></div>
+   <div class="key" id="key"></div>
+  </section>
+ </main>
+
   <dialog class="noteDlg" id="noteDlg" aria-labelledby="noteMode">
   <form class="note" id="noteForm">
-   <div class="head">
+   <div class="top">
     <button type="button" class="icon" id="notePrev" aria-label="Previous day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="when"><b id="noteMode">New Note</b><span id="noteDay"></span></div>
     <button type="button" class="icon" id="noteNext" aria-label="Next day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -250,40 +256,6 @@ th{color:var(--text2);font-weight:500;position:sticky;top:0;background:var(--sur
    <div class="msg" id="noteMsg" role="status"></div>
   </form>
   </dialog>
-  <div class="legend" id="dailyLegend"></div>
- </section>
-
- <div class="split">
-  <section class="card">
-   <h2>This Cycle vs Last</h2>
-   <p class="hint" id="paceHint">kWh each day of the bill cycle</p>
-   <div class="chart" id="pace"><div class="tip"></div></div>
-   <div class="legend" id="paceLegend"></div>
-  </section>
-  <section class="card">
-   <h2>Weekday Pattern</h2>
-   <p class="hint" id="weekdayHint">Average kWh per day of the week</p>
-   <div class="chart" id="weekday"><div class="tip"></div></div>
-  </section>
- </div>
-
- <div class="split">
-  <section class="card">
-   <h2>Bill History</h2>
-   <p class="hint" id="billsHint">What TNB billed each cycle</p>
-   <div class="chart" id="bills"><div class="tip"></div></div>
-   <div class="legend" id="billsLegend"></div>
-  </section>
-  <section class="card">
-   <h2>Where the Last Bill Went</h2>
-   <p class="hint" id="partsHint"></p>
-   <div id="parts"></div>
-  </section>
- </div>
-
- <section class="card">
-  <details><summary>All Days (Table)</summary><div class="tablewrap" id="table"></div></details>
- </section>
 
  <p class="foot">Daily cost is an estimate: kWh × the RM per kWh of your last bill, so it includes network, capacity and tax. Fetched from the myTNB usage feed by the home server every few hours. It's an unofficial source, and TNB's bill is final.</p>
 </div>
@@ -294,16 +266,27 @@ const $=s=>document.querySelector(s);
 const DATA_URL='data/tnb_history.json';
 const DAY_MS=864e5, STALE_MS=13*36e5; // server fetches every 6h: two missed runs = stale
 const NOTES_URL='data/notes.json', NOTES_API='api/notes', FETCH_API='api/fetch';
-const state={accounts:{},acct:null,metric:'rm',range:30,failed:false,notes:[],run:null,editId:null}; // notes: [{id,from,to|null,text}], run: {from,to} days picked in the form, editId: note being changed
+const state={accounts:{},acct:null,metric:'rm',failed:false,notes:[],run:null,editId:null,month:null,focus:null}; // notes: [{id,from,to|null,text}], run: {from,to} days picked in the form, editId: note being changed, month: 'YYYY-MM' or null for the latest, focus: id of the note picked under the strip
 
 /* ---------- helpers ---------- */
 const fRM=v=>v==null?'–':v.toFixed(2);
+const rm0=v=>'RM '+Math.round(v).toLocaleString();
 const fK=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString();
 const day=iso=>new Date(iso+'T00:00');
 const dShort=iso=>day(iso).toLocaleDateString('en-MY',{day:'numeric',month:'short'});
 const dLong=iso=>day(iso).toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const dMonth=iso=>day(iso).toLocaleDateString('en-MY',{month:'short'});
+const dWeekday=(iso,weekday)=>day(iso).toLocaleDateString('en-MY',{weekday});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const avg=(list,key)=>list.length?list.reduce((t,r)=>t+(r[key]||0),0)/list.length:null;
+const readingText=r=>`RM ${fRM(r.rm)} · ${fK(r.kwh)} kWh${r.est?' · estimated':''}`;
+// local-time ISO date: toISOString would shift the day in Malaysia (UTC+8)
+const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>isoOf(new Date());
+const addDays=(iso,n)=>{const d=day(iso);d.setDate(d.getDate()+n);return isoOf(d);};
+const addMonths=(month,n)=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);return isoOf(d).slice(0,7);};
+const daysBetween=(from,to)=>Math.round((day(to)-day(from))/DAY_MS);
+const range=(from,to)=>Array.from({length:daysBetween(from,to)+1},(_,i)=>addDays(from,i));
 
 /* ---------- data: {accounts:{acct:{name,days:{'YYYY-MM-DD':{kwh,rm,est}},months:{endDate:{rm,kwh,start,unbilled}},summary,updated}}} ---------- */
 function dayRows(a){
@@ -313,17 +296,11 @@ function dayRows(a){
  return out;
 }
 function billRows(a){
- return Object.entries(a.months||{}).map(([end,m])=>({end,...m})).sort((x,y)=>x.end<y.end?-1:1).slice(-12);
+ return Object.entries(a.months||{}).map(([end,m])=>({end,...m})).sort((x,y)=>x.end<y.end?-1:1);
 }
 // TNB's daily RM is the energy charge only (about half the bill). The last bill's RM per kWh covers everything.
 // ponytail: one flat rate, ignores that tax only applies above 600 kWh; use per-tier rates if it drifts from real bills
 function allInRate(bills){const b=bills.filter(x=>!x.unbilled&&x.kwh).pop();return b?b.rm/b.kwh:null;}
-function cycleProgress(bills){
- const open=bills.find(b=>b.unbilled);if(!open)return null;
- const total=Math.round((day(open.end)-day(open.start))/DAY_MS)+1;
- const n=Math.min(total,Math.max(1,Math.floor((Date.now()-day(open.start))/DAY_MS)+1));
- return {start:open.start,n,total};
-}
 
 async function load(){
  try{
@@ -349,164 +326,22 @@ async function fetchNow(){
  finally{btn.disabled=false;btn.textContent='Fetch now';}
 }
 
-/* ---------- charts ---------- */
-function niceStep(max){const raw=max/4,p=Math.pow(10,Math.floor(Math.log10(raw||1)));return [1,2,2.5,5,10].map(f=>f*p).find(s=>s>=raw)||p*10;}
-// data: [{v,label,fill?,soft?,ghost?,dot?}]  fill = bar colour override, soft = lighter bar, ghost = dashed outline behind (a projection), dot = marker above the bar
-// opts.spans: [{id,lo,hi,text}] notes drawn as labelled lines above the plot; lo/hi are bar indexes
-// opts.key: bars grow in only when the key changes, so re-renders for a resize or a selection stay still
-function bars(host,data,opts){
- const tipEl=host.querySelector('.tip');
- host.querySelectorAll('svg,.empty').forEach(n=>n.remove());
- if(!data.length){host.insertAdjacentHTML('beforeend',`<div class="empty">${opts.empty}</div>`);return;}
- const W=Math.max(280,Math.round(host.clientWidth)||960),ml=W<480?36:46,mr=6,iw=W-ml-mr,bw=iw/data.length,gap=Math.min(opts.gapMax||3,bw*.22),w=Math.max(1,bw-gap),rad=Math.min(4,w/2);
- // each note is a line over its days plus a label. A label can be wider than its line, so notes that would collide stack in lanes.
- const CHAR=6.3,laneEnd=[],spill=W>=480; // on a phone a label has to fit on its own line, or the lanes pile up
- const spans=(opts.spans||[]).map(sp=>{
-  const x1=ml+sp.lo*bw+gap/2+1,x2=Math.max(x1+6,ml+(sp.hi+1)*bw-gap/2-1),fit=Math.floor((spill?iw:x2-x1)/CHAR);
-  const text=sp.text.length<=fit?sp.text:fit>=6?sp.text.slice(0,fit-1)+'…':'',half=text.length*CHAR/2;
-  const cx=Math.max(ml+half,Math.min(W-mr-half,(x1+x2)/2));
-  return {...sp,x1,x2,text,cx,left:Math.min(x1,cx-half),right:Math.max(x2,cx+half)};
- }).sort((a,b)=>a.left-b.left);
- spans.forEach(sp=>{let lane=laneEnd.findIndex(end=>end+10<sp.left);if(lane<0)lane=laneEnd.length;laneEnd[lane]=sp.right;sp.lane=lane;});
- const LANE=spans.some(sp=>sp.text)?24:10,band=laneEnd.length?laneEnd.length*LANE+2:0; // room above the plot for the note lanes
- const H=Math.round(Math.min(opts.hMax||320,Math.max(opts.hMin||220,W*(opts.ratio||.32))))+band,m={t:band+(opts.value||opts.callout?24:14),r:mr,b:26,l:ml},ih=H-m.t-m.b;
- const max=Math.max(...data.map(d=>Math.max(d.v||0,d.ghost||0)))||1,st=niceStep(max),top=Math.ceil(max/st)*st;
- const base=m.t+ih,y=v=>base-(v/top)*ih;
- const bar=(i,v,attrs)=>{const x=m.l+i*bw+gap/2,yy=y(v),h=base-yy;
-  const p=h<=rad?`M${x},${base}h${w}v${-h}h${-w}z`:`M${x},${base}V${yy+rad}q0,${-rad} ${rad},${-rad}h${w-2*rad}q${rad},0 ${rad},${rad}V${base}z`;
-  return `<path style="--i:${i}" d="${p}" ${attrs}/>`;};
- let axis='';
- const dec=st<1?1:0;
- for(let v=0;v<=top+1e-9;v+=st)axis+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(dec)}</text>`;
- const inside=(x,text)=>{const half=String(text).length*3.4;return Math.max(m.l+half,Math.min(W-m.r-half,x));}; // keep a centred label inside the plot
- const every=opts.labelEvery||Math.ceil(data.length/Math.max(3,Math.floor(W/90)));
- data.forEach((d,i)=>{if(i%every===0)axis+=`<text x="${inside(m.l+i*bw+bw/2,d.label)}" y="${H-7}" text-anchor="middle">${esc(d.label)}</text>`;});
- const marks=data.map((d,i)=>(d.ghost?bar(i,d.ghost,'class="ghost"'):'')+bar(i,d.v||0,`fill="${d.fill||(d.soft?'var(--series-soft)':'var(--series)')}"`)).join('');
- const notes=spans.map(sp=>{const ly=band-6-sp.lane*LANE; // .hit is a wide invisible line, so the note is easy to tap
-  return `<g class="span" data-id="${esc(sp.id)}"><line class="hit" x1="${sp.left-8}" x2="${sp.right+8}" y1="${ly-6}" y2="${ly-6}"/>`
-   +`<line x1="${sp.x1}" x2="${sp.x2}" y1="${ly}" y2="${ly}" stroke="var(--note)" stroke-width="4" stroke-linecap="round"/>`
-   +(sp.text?`<text class="marklabel" x="${sp.cx}" y="${ly-8}" text-anchor="middle">${esc(sp.text)}</text>`:'')+'</g>';}).join('')
-  +data.map((d,i)=>d.dot?`<circle cx="${m.l+i*bw+bw/2}" cy="${Math.max(5,y(Math.max(d.v||0,d.ghost||0))-(opts.value?22:7))}" r="3.5" fill="var(--note)" stroke="var(--surface)" stroke-width="1.5"/>`:'').join('');
- // numbers printed on the chart: every bar when they are wide enough, otherwise only the bars the caller calls out
- const values=data.map((d,i)=>{const t=opts.value?(bw>=30&&d.v?opts.value(d.ghost||d.v):''):opts.callout?opts.callout(d):'';
-  return t?`<text class="val" x="${inside(m.l+i*bw+bw/2,t)}" y="${y(Math.max(d.v||0,d.ghost||0))-6}" text-anchor="middle">${t}</text>`:'';}).join('');
- const ref=opts.ref?`<line class="ref" x1="${m.l}" x2="${W-m.r}" y1="${y(opts.ref.v)}" y2="${y(opts.ref.v)}"/>`+(opts.ref.label?`<text class="reflabel" x="${W-m.r-4}" y="${y(opts.ref.v)-6}" text-anchor="end">${esc(opts.ref.label)}</text>`:''):'';
- const hits=data.map((d,i)=>`<rect data-i="${i}" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`).join('');
- const sel=opts.sel||{lo:0,hi:-1};
- const fresh=host.dataset.key!==opts.key;host.dataset.key=opts.key;
- host.insertAdjacentHTML('afterbegin',`<svg class="${fresh?'enter':''}" style="--stagger:${data.length>12?10:35}ms" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria)}"><g class="axis">${axis}</g><rect class="sel" x="${m.l+sel.lo*bw}" y="${m.t}" width="${(sel.hi-sel.lo+1)*bw}" height="${ih}"/><g class="bars">${marks}</g>${ref}${values}<g class="marks">${notes}</g>${hits}</svg>`);
- const svg=host.querySelector('svg');
- const show=(i,touch)=>{const d=data[i],b=svg.getBoundingClientRect(),hb=host.getBoundingClientRect(),sx=b.width/W;
-  tipEl.innerHTML=opts.tip(d);
-  const half=tipEl.offsetWidth/2,left=Math.max(half,Math.min(hb.width-half,b.left-hb.left+(m.l+(i+.5)*bw)*sx));
-  tipEl.style.left=left+'px';tipEl.style.top=(b.top-hb.top+(touch?m.t:y(Math.max(d.v||0,d.ghost||0)))*sx)+'px';tipEl.style.opacity=1;};
- const at=e=>{const b=svg.getBoundingClientRect();return Math.max(0,Math.min(data.length-1,Math.floor(((e.clientX-b.left)*W/b.width-m.l)/bw)));};
- wireTip(svg,tipEl,e=>show(at(e),e.pointerType!=='mouse'));
- if(opts.onSpan)svg.addEventListener('click',e=>{const g=e.target.closest('.span');if(g)opts.onSpan(g.dataset.id);});
- if(opts.onPick){
-  // Mouse: click a bar, or drag across bars for a range.
-  // Touch: bars are far thinner than a fingertip, so sliding moves a one-day cursor and lifting picks that day.
-  const box=svg.querySelector('.sel');let anchor=null;
-  const setBox=(lo,hi)=>{box.setAttribute('x',m.l+lo*bw);box.setAttribute('width',(hi-lo+1)*bw);};
-  const span=e=>{const i=at(e);return e.pointerType==='mouse'?[Math.min(anchor,i),Math.max(anchor,i)]:[i,i];};
-  svg.addEventListener('pointerdown',e=>{if(e.target.closest('.span'))return;anchor=at(e);svg.setPointerCapture(e.pointerId);setBox(...span(e));});
-  svg.addEventListener('pointermove',e=>{if(anchor!=null)setBox(...span(e));});
-  svg.addEventListener('pointerup',e=>{if(anchor==null)return;const [lo,hi]=span(e);anchor=null;opts.onPick(data[lo],data[hi]);});
-  // the browser took the gesture over, e.g. to scroll the page
-  svg.addEventListener('pointercancel',()=>{anchor=null;setBox(sel.lo,sel.hi);});
- }
-}
-// On touch screens a finger lifting fires pointerleave, which used to hide the tooltip at once.
-// Keep it up after a tap; a tap anywhere else clears it (see the document listener at the bottom).
-function wireTip(svg,tipEl,onPoint){
- svg.addEventListener('pointermove',onPoint);svg.addEventListener('pointerdown',onPoint);
- svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')tipEl.style.opacity=0;});
-}
-const swatch=(color,text)=>`<span><span class="sw" style="background:${color}"></span>${text}</span>`;
-
-/* ---------- sections ---------- */
 function renderHeader(a,ids){
  const sel=$('#acctSel');sel.hidden=ids.length<2;
  if(ids.length>1)sel.innerHTML=ids.map(i=>`<option value="${esc(i)}"${i===state.acct?' selected':''}>${esc(state.accounts[i].name||i)}</option>`).join('');
  $('#title').textContent=(a&&a.name?a.name:'Rumah')+' Power Log';
  const live=$('#live');live.hidden=!a&&!state.failed;
- if(state.failed&&!a){live.classList.add('stale');$('#liveText').textContent='Can’t reach the server';return;}
+ if(state.failed&&!a){live.classList.add('stale');live.textContent='Can’t reach the server';return;}
  if(!a||!a.updated)return;
  const at=new Date(a.updated),stale=Date.now()-at>STALE_MS;
  live.classList.toggle('stale',stale);
- $('#liveText').textContent=(stale?'Last update ':'Updated ')+at.toLocaleString('en-MY',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+ live.textContent=(stale?'Last update ':'Updated ')+at.toLocaleString('en-MY',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 }
 
-function renderKpis(rows,bills,a,rate){
- const s=(a&&a.summary)||{},last=rows[rows.length-1];
- const win=rows.slice(-30).filter(r=>r.kwh>0),avgRM=avg(win,'rm'),avgK=avg(win,'kwh');
- const rm=v=>v==null?'–':`<small>RM</small>${fRM(v)}`;
- const pill=(up,text)=>`<span class="delta ${up?'up':'down'}">${text}</span>`;
-
- // headline: where this bill is heading, against the last one
- const open=bills.find(b=>b.unbilled),prev=bills.filter(b=>!b.unbilled).pop();
- const diff=prev&&s.projected_rm!=null?s.projected_rm-prev.rm:null;
- const verdict=diff==null?'':pill(diff>0,`RM ${fRM(Math.abs(diff))} ${diff>0?'more':'less'} than last bill`);
-
- const cyc=cycleProgress(bills);
- const cycSub=s.current_kwh==null?'From TNB’s usage feed':`${fK(s.current_kwh)} kWh`+(cyc?` · day ${cyc.n} of ${cyc.total}`:'');
- const cycBar=cyc?`<div class="prog" role="img" aria-label="Day ${cyc.n} of ${cyc.total}"><i style="width:${cyc.n/cyc.total*100}%"></i></div>`:'';
-
- let delta='';
- if(last&&avgRM){const pct=Math.round((last.rm/avgRM-1)*100);
-  if(pct)delta=pill(pct>0,`${Math.abs(pct)}% ${pct>0?'above':'below'} avg`);}
-
- const cards=[
-  {k:'Projected bill',v:rm(s.projected_rm),sub:open?`TNB’s estimate · cycle ends ${dShort(open.end)}`:'TNB’s estimate for this cycle',extra:verdict,hero:true},
-  {k:'This cycle',v:rm(rate&&s.current_kwh!=null?s.current_kwh*rate:s.current_rm),sub:cycSub,extra:cycBar},
-  {k:'Latest day',v:rm(last&&last.rm),sub:last?`${dShort(last.date)} · ${fK(last.kwh)} kWh${last.est?' · estimated':''}`:'No readings yet',extra:delta},
-  {k:'30-day avg',v:rm(avgRM),sub:avgK!=null?`${fK(avgK)} kWh a day`:'Needs a few days of data',extra:''}];
- $('#kpis').innerHTML=cards.map(c=>`<div class="kpi${c.hero?' hero':''}"><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="s">${c.sub}</div>${c.extra}</div>`).join('');
-}
-
-// 90d and All only do something once there is more history than the smaller range shows
-function renderRangeButtons(total){
- const needs={30:0,90:30,0:90}; // range -> days of history needed before it differs
- $('#rangeSeg').querySelectorAll('button').forEach(b=>{const off=total<=needs[b.dataset.v];
-  b.disabled=off;b.title=off?`Needs more than ${needs[b.dataset.v]} days of readings`:'';});
-}
-
-function renderDaily(rows,rate){
- const k=state.metric,fmt=k==='rm'?fRM:fK,withUnit=v=>k==='rm'?`RM ${fRM(v)}`:`${fK(v)} kWh`;
- $('#dailyTitle').textContent=k==='rm'?'Daily Cost (RM)':'Daily Usage (kWh)';
- const used=rows.filter(r=>r.kwh>0),mean=avg(used,k);
- // the highest day carries its value, so the scale reads without hovering
- const peak=used.reduce((a,r)=>!a||r[k]>a[k]?r:a,null);
- $('#dailyHint').textContent=rows.length?`${dShort(rows[0].date)} – ${dShort(rows[rows.length-1].date)} · ${rows.length} days`+(peak?` · peak ${withUnit(peak[k])} on ${dShort(peak.date)}`:''):'';
- // a date range as bar indexes, or null when none of it is on the chart
- const indexes=(from,to)=>{const lo=rows.findIndex(r=>r.date>=from),hi=rows.findLastIndex(r=>r.date<=to);return lo>=0&&hi>=lo?{lo,hi}:null;};
- const spans=state.notes.map(n=>({id:n.id,text:n.text,...indexes(n.from,n.to||today())})).filter(sp=>sp.lo!=null);
- const weekend=r=>day(r.date).getDay()%6===0; // Sat or Sun
- bars($('#daily'),rows.map(r=>({v:r[k],label:dShort(r.date),soft:r.est,fill:!r.est&&weekend(r)?'var(--series-weekend)':null,r})),{
-  key:`${k}-${state.range}-${rows.length}`,
-  callout:d=>d.r===peak?fmt(d.v):null,
-  spans,onSpan:editNote,
-  onPick:(first,last)=>pickDays(first.r.date,last.r.date),
-  sel:state.run?indexes(state.run.from,state.run.to):null,
-  aria:$('#dailyTitle').textContent,
-  empty:state.failed?'Can’t reach the server. Check that the fetch container is running.':'No readings yet. The server fetches them every few hours.',
-  ref:mean?{v:mean,label:`avg ${fmt(mean)}`}:null,
-  tip:d=>`<b>${dLong(d.r.date)}</b><br>RM ${fRM(d.r.rm)} · ${fK(d.r.kwh)} kWh${d.r.est?' · estimated':''}`
-   +notesOn(d.r.date).map(n=>`<br>Note: ${esc(n.text)}`).join('')});
- $('#dailyLegend').innerHTML=!rows.length?'':swatch('var(--series)','Weekday')
-  +(rows.some(weekend)?swatch('var(--series-weekend)','Weekend'):'')
-  +(rows.some(r=>r.est)?swatch('var(--series-soft)','Estimated reading'):'')
-  +`<span><span class="sw dash"></span>Average a day</span>`
-  +(spans.length?'<span><span class="sw" style="height:4px;width:14px;vertical-align:3px;background:var(--note)"></span>Note</span>':'')
-  +(state.run?'':'<span>Tap or slide on the chart to pick a day and add a note</span>');
-}
-
-// local-time ISO date: toISOString would shift the day in Malaysia (UTC+8)
-const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const today=()=>isoOf(new Date());
-// notes may overlap, so one day can carry several. `to` is null while a note is still ongoing.
-const covers=(n,from,to)=>n.from<=to&&(n.to===null||n.to>=from);
-const notesOn=date=>state.notes.filter(n=>covers(n,date,date));
+// notes may overlap, so one day can carry several. `to` is null while a note is still ongoing: it then runs up to today.
+const noteEnd=n=>n.to||(n.from>today()?n.from:today());
+const covers=(n,from,to)=>n.from<=to&&noteEnd(n)>=from;
+const noteDates=n=>n.to===null?'from '+dShort(n.from):n.to===n.from?dShort(n.from):`${n.from.slice(0,7)===n.to.slice(0,7)?day(n.from).getDate():dShort(n.from)} to ${dShort(n.to)}`;
 
 function setOngoing(on){$('#noteOpen').checked=on;$('#noteTo').disabled=on;if(on)$('#noteTo').value='';else if(!$('#noteTo').value)$('#noteTo').value=today();}
 function showForm(mode,from,to,ongoing,text){
@@ -515,18 +350,18 @@ function showForm(mode,from,to,ongoing,text){
  $('#noteDel').hidden=!state.editId;
  render();
  // already open when stepping a day or switching to another note
- if(!$('#noteDlg').open){document.querySelectorAll('.tip').forEach(t=>t.style.opacity=0);$('#noteDlg').showModal();}
+ if(!$('#noteDlg').open){hideTip();$('#noteDlg').showModal();}
 }
-// picking on the chart always starts a new note, even on days that already have one
+// picking a day always starts a new note, even on days that already have one
 function pickDays(from,to){state.editId=null;state.run={from,to};showForm('New Note',from,to,false,'');}
 function editNote(id){
  const n=state.notes.find(x=>x.id===id);if(!n)return;
- state.editId=id;state.run={from:n.from,to:n.to||today()};
+ state.editId=id;state.run={from:n.from,to:noteEnd(n)};
  showForm('Edit Note',n.from,n.to||'',n.to===null,n.text);
 }
 // the dialog's close event clears the picked days, so Esc, the X and a tap outside all end up the same way
 function closeForm(){$('#noteDlg').close();}
-// the date fields drive the highlighted days, so changing them shows on the chart straight away
+// the date fields drive the highlighted days, so changing them shows on the calendar straight away
 function datesChanged(){
  const from=$('#noteFrom').value,to=$('#noteOpen').checked?today():$('#noteTo').value;
  if(from&&to&&to>=from){state.run={from,to};render();}
@@ -534,17 +369,16 @@ function datesChanged(){
 
 function renderNotePanel(rows){
  const run=state.run;if(!run)return;
- const one=run.from===run.to,i=rows.findIndex(r=>r.date===run.from),row=one?rows[i]:null;
+ const one=run.from===run.to,row=one?rows.find(r=>r.date===run.from):null;
  $('#noteDay').textContent=one?dLong(run.from)+(row?` · RM ${fRM(row.rm)} · ${fK(row.kwh)} kWh`:''):`${dShort(run.from)} – ${$('#noteOpen').checked?'ongoing':dShort(run.to)}`;
- // arrows nudge the picked day by one: an exact tap on a 10px bar is luck
- const step=!state.editId&&one&&i>=0,prev=$('#notePrev'),next=$('#noteNext');
+ const step=!state.editId&&one,prev=$('#notePrev'),next=$('#noteNext');
  prev.hidden=next.hidden=!step;
- prev.disabled=i<=0;next.disabled=i>=rows.length-1;
- prev.dataset.day=step&&rows[i-1]?rows[i-1].date:'';next.dataset.day=step&&rows[i+1]?rows[i+1].date:'';
+ prev.disabled=run.from<=rows[0].date;next.disabled=run.from>=today();
+ prev.dataset.day=addDays(run.from,-1);next.dataset.day=addDays(run.from,1);
  // other notes on the picked days: one tap opens each for editing
  $('#noteChips').innerHTML=state.notes.filter(n=>n.id!==state.editId&&covers(n,run.from,run.to))
   .map(n=>`<button type="button" class="chip" data-id="${esc(n.id)}"><span>${esc(n.text)}</span><small>${dShort(n.from)}${n.to===n.from?'':' – '+(n.to?dShort(n.to):'ongoing')} · Edit</small></button>`).join('');
- const used=rows.filter(r=>r.kwh>0),inside=used.filter(r=>r.date>=run.from&&r.date<=run.to),outside=used.filter(r=>r.date<run.from||r.date>run.to),el=$('#noteStat');
+ const inside=rows.filter(r=>r.date>=run.from&&r.date<=run.to),outside=rows.filter(r=>r.date<run.from||r.date>run.to),el=$('#noteStat');
  if(!inside.length||!outside.length){el.textContent='';return;}
  const a=avg(inside,'kwh'),b=avg(outside,'kwh'),pct=Math.round((a/b-1)*100);
  el.innerHTML=`<b>${fK(a)} kWh a day</b> ${inside.length===1?'on this day':`on these ${inside.length} days`}, ${pct?`${Math.abs(pct)}% ${pct>0?'above':'below'}`:'the same as'} the ${fK(b)} kWh on other days`;
@@ -576,116 +410,109 @@ function deleteNote(){
  sendNote($('#noteDel'),'Deleting…',{id:state.editId,text:''},closeForm);
 }
 
-function renderWeekday(rows){
- const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],full=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'];
- const acc=names.map(()=>({t:0,n:0}));
- rows.forEach(r=>{if(!(r.kwh>0))return;const wd=(day(r.date).getDay()+6)%7;acc[wd].t+=r.kwh;acc[wd].n++;});
- const means=acc.map(x=>x.n?x.t/x.n:0),peak=means.indexOf(Math.max(...means));
- const has=acc.some(x=>x.n);
- $('#weekdayHint').textContent=has?`${full[peak]} use the most: ${fK(means[peak])}\u00a0kWh on average`:'Average kWh per day of the week';
- // peak day keeps the full colour, the rest step back
- bars($('#weekday'),has?names.map((n,i)=>({v:means[i],label:n,n:acc[i].n,soft:i!==peak})):[],{
-  key:`${state.range}-${rows.length}`,ratio:.5,hMin:200,hMax:260,labelEvery:1,gapMax:14,aria:'Average kWh by weekday',value:v=>Math.round(v),empty:'Appears once there are daily readings.',
-  tip:d=>`<b>${d.label}</b><br>${fK(d.v)}\u00a0kWh average · ${d.n} day${d.n===1?'':'s'}`});
+function hideTip(){$('#tip').style.opacity=0;}
+
+const isWeekend=date=>day(date).getDay()%6===0;
+
+function renderSay(readings,summary){
+ const last=readings.at(-1),weekday=day(last.date).getDay(),same=readings.filter(r=>day(r.date).getDay()===weekday);
+ const when=last.date===addDays(today(),-1)?'Yesterday':dWeekday(last.date,'short')+' '+dShort(last.date);
+ let text=`${when} cost about RM ${fRM(last.rm)}`;
+ if(same.length>=3){
+  const usual=avg(same,'rm'),gap=last.rm-usual,name=dWeekday(last.date,'long');
+  text+=Math.abs(gap)<=usual*.15?`, normal for a ${name}`:`, RM ${fRM(Math.abs(gap))} ${gap>0?'more':'less'} than a usual ${name}`;
+ }
+ text+='.';
+ if(summary?.projected_rm!=null)text+=` This bill is heading to about ${rm0(summary.projected_rm)}.`;
+ $('#say').textContent=text;
 }
 
-// notes that touch a bill cycle, each with how many of the cycle's days it covers: [{text, days}]
-function notesInCycle(b){
- if(!b.start)return [];
- const until=b.end<today()?b.end:today(); // an ongoing note has no end: count up to today
- return state.notes.map(n=>{const lo=n.from>b.start?n.from:b.start,end=n.to||today(),hi=end<until?end:until;
-  return {text:n.text,days:Math.round((day(hi)-day(lo))/DAY_MS)+1};}).filter(n=>n.days>0);
-}
-function renderBills(bills,a,rate){
- const proj=a&&a.summary?a.summary.projected_rm:null;
- const billed=bills.filter(b=>!b.unbilled),mean=avg(billed,'rm');
- $('#billsHint').textContent=billed.length?`Last ${billed.length} bills average RM ${fRM(mean)}`:'What TNB billed each cycle';
- // past bills step back so the eye lands on the cycle still running, and on where it sits against the average
- bars($('#bills'),bills.map(b=>({v:b.unbilled&&rate&&b.kwh?b.kwh*rate:b.rm,label:day(b.end).toLocaleDateString('en-MY',{month:'short'}),soft:!b.unbilled,ghost:b.unbilled?proj:null,b,notes:notesInCycle(b)})).map(d=>({...d,dot:d.notes.length>0})),{
-  key:String(bills.length),ratio:.5,hMin:200,hMax:260,labelEvery:1,gapMax:14,aria:'Bill amount per cycle in RM',value:v=>Math.round(v),empty:'Appears after the next server fetch.',
-  ref:mean?{v:mean,label:''}:null,
-  tip:d=>`<b>${d.b.start?dShort(d.b.start)+' – '+dShort(d.b.end):'Billed '+dShort(d.b.end)}</b><br>`+(d.b.unbilled
-   ?`RM ${fRM(d.v)} so far${d.ghost?` · RM ${fRM(d.ghost)} projected`:''}`
-   :`RM ${fRM(d.b.rm)}${d.b.kwh!=null?` · ${fK(d.b.kwh)} kWh`:''}`)
-   +d.notes.map(n=>`<br>Note: ${esc(n.text)} (${n.days} day${n.days===1?'':'s'})`).join('')});
- $('#billsLegend').innerHTML=!bills.length?'':swatch('var(--series-soft)','Billed')
-  +(bills.some(b=>b.unbilled)?swatch('var(--series)','This cycle so far')+(proj?'<span><span class="sw outline"></span>Projected</span>':''):'')
-  +(mean?`<span><span class="sw dash"></span>Average RM\u00a0${Math.round(mean)}</span>`:'')
-  +(bills.some(b=>notesInCycle(b).length)?'<span><span class="sw" style="background:var(--note);border-radius:50%"></span>Has day notes</span>':'');
-}
+function renderCalendar(readings,bills){
+ const firstMonth=readings[0].date.slice(0,7),lastMonth=readings.at(-1).date.slice(0,7);
+ if(state.month&&state.month<firstMonth)state.month=firstMonth;
+ if(state.month&&state.month>=lastMonth)state.month=null;
+ const month=state.month||lastMonth,now=today(),run=state.run;
+ const byDate=new Map(readings.map(r=>[r.date,r])),cycleStarts=new Set(bills.map(b=>b.start));
+ const top=Math.ceil(Math.max(...readings.map(r=>r.kwh))/10)*10,hot=avg(readings,'kwh')*1.2;
 
-const PARTS=[
- ['energy','Energy','The electricity itself',1],
- ['network','Network','Grid and delivery',.7],
- ['capacity','Capacity','Keeping power plants ready',.45],
- ['customer','Customer charge','Fixed monthly fee',.25],
- ['other','Adjustments and tax','Fuel adjustment, SST, levies',null]];
-function renderParts(bills){
- const b=bills.filter(x=>!x.unbilled&&x.parts).pop();
- if(!b){$('#partsHint').textContent='';$('#parts').innerHTML='<div class="empty">Appears after the next server fetch.</div>';return;}
- const known=Object.values(b.parts).reduce((t,v)=>t+v,0),amounts={...b.parts,other:Math.max(0,b.rm-known)};
- $('#partsHint').textContent=`${dShort(b.start)} – ${dShort(b.end)} · RM${fRM(b.rm)} · ${fK(b.kwh)}\u00a0kWh`;
- const paint=shade=>shade?`background:var(--series);opacity:${shade}`:'background:var(--muted)';
- const rows=PARTS.map(([key,name,what,shade])=>({name,what,v:amounts[key],css:paint(shade)})).filter(r=>r.v>0);
- $('#parts').innerHTML=`<div class="stack" role="img" aria-label="Share of the bill per charge">${rows.map(r=>`<i style="flex:${r.v};${r.css}"></i>`).join('')}</div>`
-  +`<ul class="parts">${rows.map(r=>`<li><span class="sw" style="margin:0;${r.css}"></span><span class="n">${r.name}<small>${r.what}</small></span><span class="a">RM\u00a0${fRM(r.v)}</span><span class="p">${Math.round(r.v/b.rm*100)}%</span></li>`).join('')}</ul>`;
+ const cell=date=>{
+  const r=byDate.get(date),past=date<=now;
+  const cls=['cell',day(date).getDay()===0&&'sun',date.slice(0,7)!==month&&'out',date===now&&'today',!r&&'none',cycleStarts.has(date)&&'newbill',run&&date>=run.from&&date<=run.to&&'picked'].filter(Boolean).join(' ');
+  const value=r?(state.metric==='rm'?`<u>RM </u>${fRM(r.rm)}`:`${fK(r.kwh)}<u> kWh</u>`):date===now?'today':'';
+  const inner=(r?`<i class="fill${r.est?' est':r.kwh>hot?' hot':''}" style="--k:${r.kwh/top}"></i>`:'')
+   +`<b>${day(date).getDate()}</b><span>${value}</span>${cycleStarts.has(date)?'<em>New bill</em>':''}`;
+  return past?`<button type="button" class="${cls}" id="day-${date}" data-day="${date}" aria-label="${dLong(date)}, ${r?readingText(r):'no reading'}">${inner}</button>`:`<div class="${cls}">${inner}</div>`;
+ };
+ const week=sunday=>{
+  const days=range(sunday,addDays(sunday,6)),laneEnds=[];
+  const strips=state.notes.filter(n=>covers(n,days[0],days[6])).map(n=>{
+   const lo=Math.max(0,daysBetween(sunday,n.from)),hi=Math.min(6,daysBetween(sunday,noteEnd(n)));
+   let lane=laneEnds.findIndex(end=>end<lo);if(lane<0)lane=laneEnds.length;laneEnds[lane]=hi;
+   return `<button type="button" class="strip" data-id="${esc(n.id)}" title="${esc(n.text)}" aria-label="Edit note: ${esc(n.text)}, ${noteDates(n)}" style="--at:${lane};--from:${lo};--span:${hi-lo+1}">${esc(n.text)}</button>`;
+  }).join('');
+  return `<div class="week" style="--lanes:${laneEnds.length}">${days.map(cell).join('')}${strips}</div>`;
+ };
+
+ const first=month+'-01',next=addMonths(month,1)+'-01',cal=$('#cal');
+ let html='';
+ for(let sunday=addDays(first,-day(first).getDay());sunday<next;sunday=addDays(sunday,7))html+=week(sunday);
+ cal.classList.toggle('enter',!cal.childElementCount);
+ cal.innerHTML=html;
+ $('#calTitle').textContent=day(first).toLocaleDateString('en-MY',{month:'long',year:'numeric'});
+ $('#calPrev').disabled=month===firstMonth;$('#calNext').disabled=month===lastMonth;
+ $('#calPrev').dataset.month=addMonths(month,-1);$('#calNext').dataset.month=addMonths(month,1);
+ $('#calHint').textContent='A fuller day used more power. Orange days used much more than usual.'
+  +(readings.some(r=>r.est&&r.date.startsWith(month))?' Pale days are TNB’s estimate, not a meter reading.':'')+' Tap a day to add a note.';
 }
 
-// kWh used on each day of the bill cycle, this cycle against the previous one. v = that day, t = total up to that day
-function renderPace(all,bills){
- const host=$('#pace'),tipEl=host.querySelector('.tip');
- host.querySelectorAll('svg,.empty').forEach(n=>n.remove());
- const cur=bills.find(b=>b.unbilled),prev=bills.filter(b=>!b.unbilled&&b.start&&b.kwh).pop();
- const dayNo=(date,start)=>Math.round((day(date)-day(start))/DAY_MS)+1;
- const run=c=>{let t=0;return all.filter(r=>r.date>=c.start&&r.date<=c.end).map(r=>({n:dayNo(r.date,c.start),v:r.kwh||0,t:t+=r.kwh||0}));};
- const now=cur?run(cur):[];
- if(!now.length){$('#paceLegend').innerHTML='';host.insertAdjacentHTML('beforeend','<div class="empty">Appears once this cycle has readings.</div>');return;}
- // Daily readings may start mid-way through the last cycle. Its total is known, so the days before them get their average.
- let last=[],gap=null;
- if(prev){const pts=run(prev),seen=pts.length?pts[pts.length-1].t:0,missed=Math.max(0,prev.kwh-seen);
-  last=pts.map(p=>({...p,t:p.t+missed}));
-  if(last.length&&last[0].n>1){const n=last[0].n-1;gap={n,v:missed/n,t:missed};}}
- const lastAt=n=>{const p=last.find(x=>x.n===n);if(p)return {...p,approx:false};
-  return gap&&n<=gap.n?{v:gap.v,t:gap.t*n/gap.n,approx:true}:null;};
+function renderStrip(readings,bills,summary){
+ const last=readings.at(-1).date,cycles=bills.filter(b=>b.start).slice(-5);
+ const from=cycles.length&&cycles[0].start>readings[0].date?cycles[0].start:readings[0].date;
+ const to=cycles.length&&cycles.at(-1).end>last?cycles.at(-1).end:last;
+ const days=range(from,to),byDate=new Map(readings.map(r=>[r.date,r])),peak=Math.max(...days.map(d=>byDate.get(d)?.kwh||0));
+ const left=date=>Math.max(0,daysBetween(from,date))/days.length*100;
+ const notes=state.notes.filter(n=>covers(n,from,to)).sort((a,b)=>b.from.localeCompare(a.from)),focus=notes.find(n=>n.id===state.focus);
 
- const days=Math.max(dayNo(cur.end,cur.start),prev?dayNo(prev.end,prev.start):0);
- const W=Math.max(280,Math.round(host.clientWidth)||480),H=Math.round(Math.min(260,Math.max(200,W*.5))),m={t:14,r:10,b:26,l:W<480?36:46},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const max=Math.max(...now.map(p=>p.v),...last.map(p=>p.v),gap?gap.v:0)||1,st=niceStep(max),top=Math.ceil(max/st)*st;
- const x=n=>m.l+(n/days)*iw,y=v=>m.t+ih-(v/top)*ih,path=pts=>pts.map((p,i)=>`${i?'L':'M'}${x(p.n)},${y(p.v)}`).join('');
- let axis='';
- for(let v=0;v<=top+1e-9;v+=st)axis+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
- for(const n of [1,10,20,30])if(n<=days)axis+=`<text x="${Math.max(m.l+18,x(n))}" y="${H-7}" text-anchor="middle">Day ${n}</text>`;
- const end=now[now.length-1];
- const marks=(gap?`<path class="line" d="M${x(1)},${y(gap.v)}L${x(gap.n)},${y(gap.v)}" stroke="var(--series-soft)" stroke-dasharray="2 6"/>`:'')
-  +`<path class="line" d="${path(last)}" stroke="var(--series-soft)"/>`
-  +`<path class="line" d="${path(now)}" stroke="var(--series)"/><circle cx="${x(end.n)}" cy="${y(end.v)}" r="4.5" fill="var(--series)" stroke="var(--surface)" stroke-width="2"/>`;
- const bw=iw/days,hits=Array.from({length:days},(_,i)=>`<rect data-n="${i+1}" x="${x(i+1)-bw/2}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`).join('');
- host.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="kWh per day, this cycle against last cycle"><g class="axis">${axis}</g>${marks}${hits}</svg>`);
- // draw the lines in once per data change, not on every re-render
- const key=`${now.length}-${last.length}`;
- if(host.dataset.key!==key){host.dataset.key=key;host.style.setProperty('--ml',m.l+'px');host.classList.remove('reveal');void host.offsetWidth;host.classList.add('reveal');}
+ $('#stripTitle').textContent='Every day since '+day(from).toLocaleDateString('en-MY',{month:'long'});
+ $('#cycles').innerHTML=cycles.filter(b=>b.end>=from).map(b=>{
+  const amount=b.unbilled?summary?.projected_rm:b.rm;
+  return (b.start>=from?`<i style="left:${left(b.start)}%"></i>`:'')
+   +`<div class="${b.unbilled?'now':''}" style="left:${left(b.start)}%;width:${left(addDays(b.end,1))-left(b.start)}%">${b.unbilled?'This bill':dMonth(b.end)+' bill'}${amount==null?'':`<b>${rm0(amount)}${b.unbilled?'?':''}</b>`}</div>`;
+ }).join('');
+ const bars=$('#bars');
+ bars.setAttribute('aria-label',`kWh each day from ${dLong(from)} to ${dLong(last)}`);
+ bars.innerHTML=days.map(d=>{
+  const r=byDate.get(d),dim=focus&&!covers(focus,d,d)?' dim':'';
+  if(!r)return `<i class="${d>last?'todo':''}${dim}"></i>`;
+  return `<i class="${r.est?'est':isWeekend(d)?'we':''}${dim}" style="height:${r.kwh/peak*100}%"></i>`;
+ }).join('');
+ $('#monthNames').innerHTML=days.filter((d,i)=>i===0||d.endsWith('-01')).map(d=>`<span style="left:${left(d)}%">${dMonth(d)}</span>`).join('');
+ $('#tags').innerHTML=notes.map(n=>`<button type="button" class="tag" id="tag-${esc(n.id)}" data-id="${esc(n.id)}" aria-pressed="${n===focus}"><b>${esc(n.text)}</b><span>${noteDates(n)}</span></button>`).join('');
+ const swatch=(color,text)=>`<span><i style="background:var(--${color})"></i>${text}</span>`;
+ $('#key').innerHTML=swatch('amber','Weekday')+swatch('deep','Weekend')+(days.some(d=>byDate.get(d)?.est)?swatch('est','Estimated reading'):'')+(to>last?swatch('axis','Days left in this bill'):'');
 
- const svg=host.querySelector('svg');
- const onPoint=e=>{const n=+e.target.getAttribute('data-n');if(!n){tipEl.style.opacity=0;return;}
-  const a=now.find(p=>p.n===n),b=lastAt(n);if(!a&&!b){tipEl.style.opacity=0;return;}
-  tipEl.innerHTML=`<b>Day ${n}</b>`+(a?`<br>This cycle: ${fK(a.v)}\u00a0kWh`:'')+(b?`<br>Last cycle: ${b.approx?'about ':''}${fK(b.v)}\u00a0kWh`:'');
-  const sb=svg.getBoundingClientRect(),hb=host.getBoundingClientRect(),sx=sb.width/W;
-  const half=tipEl.offsetWidth/2;tipEl.style.left=Math.max(half,Math.min(hb.width-half,sb.left-hb.left+x(n)*sx))+'px';
-  tipEl.style.top=(sb.top-hb.top+y(Math.max(a?a.v:0,b?b.v:0))*sx)+'px';tipEl.style.opacity=1;};
- wireTip(svg,tipEl,onPoint);
-
- const then=lastAt(end.n);
- let hint=`Day ${end.n}: ${fK(end.t)}\u00a0kWh so far`;
- if(then&&then.t){const pct=Math.round((end.t/then.t-1)*100);
-  hint+=pct?`, ${then.approx?'about ':''}${Math.abs(pct)}% ${pct>0?'more':'less'} than last cycle`:`, ${then.approx?'about ':''}the same as last cycle`;}
- $('#paceHint').textContent=hint;
- $('#paceLegend').innerHTML=swatch('var(--series)','This cycle')+(last.length?swatch('var(--series-soft)','Last cycle'):'')
-  +(gap?'<span>Dotted: before daily readings began</span>':'');
+ bars.onpointermove=bars.onpointerdown=e=>{
+  const box=bars.getBoundingClientRect(),i=Math.max(0,Math.min(days.length-1,Math.floor((e.clientX-box.left)/box.width*days.length)));
+  const d=days[i],r=byDate.get(d),tip=$('#tip'),host=$('#strip').getBoundingClientRect(),bar=bars.children[i].getBoundingClientRect();
+  tip.innerHTML=`<b>${dLong(d)}</b><br>${r?readingText(r):d>last?'No reading yet':'No reading'}`+state.notes.filter(n=>covers(n,d,d)).map(n=>`<br>Note: ${esc(n.text)}`).join('');
+  const half=tip.offsetWidth/2;
+  tip.style.left=Math.max(half,Math.min(host.width-half,bar.left+bar.width/2-host.left))+'px';
+  tip.style.top=(e.pointerType==='mouse'?bar.top:box.top)-host.top+'px';
+  tip.style.opacity=1;
+ };
 }
 
-function renderTable(rows){
- $('#table').innerHTML=rows.length?'<table><thead><tr><th>Date</th><th>kWh</th><th>RM</th><th>Reading</th><th style="text-align:left">Note</th></tr></thead><tbody>'+
-  rows.slice().reverse().map(r=>`<tr><td>${dLong(r.date)}</td><td>${fK(r.kwh)}</td><td>${fRM(r.rm)}</td><td><span class="pill">${r.est?'Estimated':'Actual'}</span></td><td class="memo">${esc(notesOn(r.date).map(n=>n.text).join('; '))}</td></tr>`).join('')+'</tbody></table>':'<p class="hint">No readings yet.</p>';
+function focusNote(id){
+ const note=state.notes.find(n=>n.id===id),tagTop=()=>document.getElementById('tag-'+id).getBoundingClientRect().top,before=tagTop();
+ state.focus=state.focus===id?null:id;
+ if(state.focus)state.month=note.from.slice(0,7);
+ render();
+ if(state.focus){
+  const scroll=$('#scroll'),firstLit=$('#bars i:not(.dim)');
+  scroll.scrollLeft+=firstLit.getBoundingClientRect().left-scroll.getBoundingClientRect().left-24;
+ }
+ // the calendar above can change height with the month: keep the tapped chip under the finger
+ window.scrollBy(0,tagTop()-before);
 }
 
 function render(){
@@ -693,52 +520,57 @@ function render(){
  if(!ids.includes(state.acct))state.acct=ids[0]||null;
  const a=state.acct?state.accounts[state.acct]:null;
  const bills=a?billRows(a):[],rate=allInRate(bills);
- const all=(a?dayRows(a):[]).map(r=>rate&&r.kwh!=null?{...r,rm:r.kwh*rate}:r);
- const rows=state.range?all.slice(-state.range):all;
+ const rows=(a?dayRows(a):[]).map(r=>rate&&r.kwh!=null?{...r,rm:r.kwh*rate}:r),readings=rows.filter(r=>r.kwh>0);
  renderHeader(a,ids);
- renderKpis(all,bills,a,rate);
- renderRangeButtons(all.length);
- renderDaily(rows,rate);
- renderWeekday(rows);
- renderBills(bills,a,rate);
- renderParts(bills);
- renderPace(all,bills);
- renderTable(all);
- renderNotePanel(all);
- $('.wrap').classList.add('ready');
+ $('#main').hidden=!readings.length;$('#empty').hidden=!!readings.length;
+ if(!readings.length){
+  $('#empty').textContent=state.failed?'Can’t reach the server. Check that the fetch container is running.':'No readings yet. The server fetches them every few hours.';
+  return;
+ }
+ const firstDraw=!$('#cal').childElementCount,focusedId=document.activeElement?.id;
+ renderSay(readings,a.summary);
+ renderCalendar(readings,bills);
+ renderStrip(readings,bills,a.summary);
+ renderNotePanel(readings);
+ if(firstDraw)$('#scroll').scrollLeft=$('#scroll').scrollWidth;
+ focusById(focusedId);
 }
+// a redraw replaces the day and chip buttons, which would drop keyboard focus to the top of the page
+function focusById(id){document.getElementById(id)?.focus({preventScroll:true});}
 
 /* ---------- wire up ---------- */
-// measure and range live in the URL (?m=kwh&r=90), so a view can be bookmarked or shared
-const query=new URLSearchParams(location.search);
-if(query.get('m')==='kwh')state.metric='kwh';
-if(['90','0'].includes(query.get('r')))state.range=+query.get('r');
-function seg(id,key,cast){
- const press=()=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(cast(b.dataset.v)===state[key])));
- press();
- $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  state[key]=cast(b.dataset.v);press();
-  history.replaceState(null,'',`?m=${state.metric}&r=${state.range}`);render();});
-}
-seg('#metricSeg','metric',String);seg('#rangeSeg','range',Number);
+// the measure lives in the URL (?m=kwh), so a view can be bookmarked or shared
+if(new URLSearchParams(location.search).get('m')==='kwh')state.metric='kwh';
+const showMetric=()=>$('#metricSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===state.metric)));
+$('#metricSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ state.metric=b.dataset.v;showMetric();history.replaceState(null,'','?m='+state.metric);render();});
+showMetric();
+for(const id of ['#calPrev','#calNext'])$(id).onclick=e=>{state.month=e.currentTarget.dataset.month;render();};
+$('#cal').addEventListener('click',e=>{
+ const note=e.target.closest('.strip'),date=e.target.closest('button.cell')?.dataset.day;
+ if(note)editNote(note.dataset.id);else if(date)pickDays(date,date);
+});
+$('#tags').addEventListener('click',e=>{const b=e.target.closest('.tag');if(b)focusNote(b.dataset.id);});
+// Lifting a finger fires pointerleave too. Keep the tooltip up after a tap; a tap elsewhere or a scroll clears it.
+$('#bars').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip();});
+$('#scroll').addEventListener('scroll',hideTip);
 const showTheme=()=>$('#themeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===themePref())));
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;localStorage.setItem('theme',b.dataset.v);applyTheme();showTheme();});
 showTheme();
 $('#noteForm').addEventListener('submit',saveNote);
 $('#noteDel').onclick=deleteNote;
 $('#noteClose').onclick=closeForm;
-$('#noteDlg').addEventListener('close',()=>{state.editId=null;state.run=null;render();});
+$('#noteDlg').addEventListener('close',()=>{const from=state.run?.from;state.editId=null;state.run=null;render();focusById('day-'+from);});
 $('#noteDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeForm();}); // a click on the backdrop lands on the dialog itself
-for(const id of ['#notePrev','#noteNext'])$(id).onclick=e=>{const d=e.currentTarget.dataset.day;if(d)pickDays(d,d);};
+for(const id of ['#notePrev','#noteNext'])$(id).onclick=e=>{const d=e.currentTarget.dataset.day;state.month=d.slice(0,7);pickDays(d,d);};
 $('#noteOpen').addEventListener('change',e=>setOngoing(e.target.checked));
 for(const id of ['#noteFrom','#noteTo','#noteOpen'])$(id).addEventListener('change',datesChanged);
 $('#noteChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)editNote(b.dataset.id);});
 $('#fetchBtn').onclick=fetchNow;
 $('#acctSel').onchange=e=>{state.acct=e.target.value;render();};
-let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150);});
 // pick up new readings when the tab is opened again
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
-document.addEventListener('pointerdown',()=>document.querySelectorAll('.tip').forEach(t=>t.style.opacity=0),true);
+document.addEventListener('pointerdown',hideTip,true);
 load();
 })();
 </script>

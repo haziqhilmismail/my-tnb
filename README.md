@@ -3,7 +3,8 @@
 # Rumah Power Log
 
 A small dashboard for the electricity use of one house. It pulls daily smart-meter
-readings from myTNB every 6 hours. It shows cost, use, the weekday pattern and the bill history.
+readings from myTNB every 6 hours. It shows the cost and use of each day on a calendar,
+the family's notes on those days, and where the current bill is heading.
 
 Live at **https://tnb.haziqhilmi.com** (no login). The name points to a private
 address, so the page opens only on the home network or through Tailscale. A
@@ -104,7 +105,7 @@ my-tnb/
 │   ├── index.html       the whole dashboard (HTML + CSS + JS in one file)
 │   ├── logo.svg         logo and favicon
 │   ├── og.png, apple-touch-icon.png   link preview and home screen icon
-│   ├── fonts/           IBM Plex (SIL Open Font License, see OFL.txt), served locally
+│   ├── fonts/           Bricolage Grotesque (SIL Open Font License, see OFL.txt), served locally
 │   └── data/            (not in git)
 │       ├── tnb_history.json   the data, written by the fetch container
 │       └── notes.json         day notes, written by the notes container
@@ -134,7 +135,7 @@ my-tnb/
 - `months`: one entry for each bill cycle, with the end date of the cycle as the key.
   The open cycle has `unbilled: true`. Each fetch replaces it.
 - `parts`: the bill split by the per-kWh rates that TNB publishes. The remainder of
-  `rm` is fuel adjustment, tax and levies. The page calculates it.
+  `rm` is fuel adjustment, tax and levies. The page does not show the split.
   Bills older than the usage feed (from `mytnb bill-history`) have `rm` only.
 - `summary`: the numbers from TNB for the current cycle.
 
@@ -143,27 +144,25 @@ my-tnb/
 A note covers one day or a range of days. Notes can overlap: "balik kampung"
 from 25 Sep and "kenduri" on 26 Sep can both exist.
 
-- **Add, on a phone:** tap the daily chart, or move a finger along it. A one-day
-  cursor follows the finger and the tooltip stays above it. When you lift the
-  finger, the page selects that day. The arrows in the note dialog move the
-  selection one day left or right, because a bar is only about 10px wide on a phone.
-  For more than one day, set the From and To dates.
-- **Add, with a mouse:** click a bar, or drag across bars for a range.
-- A selection always starts a new note, even on days that already have one.
-- **Change or delete:** tap the entry of the note in the dialog ("... · Edit"), or
-  its line above the chart. Delete asks for confirmation.
-- When you change the From / To dates, the highlight on the chart moves immediately.
+- **Add:** tap a day on the calendar. The form opens for that day. The arrows in the
+  form move it one day back or forward. For more than one day, set the From and To dates.
+  Days in the future are not buttons, but the date fields accept them.
+- A tap on a day always starts a new note, even on a day that already has one. The form
+  lists the other notes on that day. Tap one to edit it.
+- **Change or delete:** tap the green strip of the note on the calendar. Delete asks
+  for confirmation.
+- While the form is open, the calendar marks the selected days.
 - **Still ongoing:** select it when there is no end date yet. The note then runs up
   to today, every day, until you set an end date.
 - **Use comparison:** the form shows the average kWh a day on the selected days
   against all other days, for example "27% below".
-- **Bill History:** a bill bar gets a dot when notes fall inside its cycle. Its
-  tooltip lists them with the number of days.
+- **Find the days of a note:** tap its chip under the "Every day since ..." strip. Its days
+  stay bright, the other days fade, and the calendar goes to the month where the note
+  starts. Tap the chip again to go back to normal. The strip goes back 5 bills at most,
+  and only notes in that time have a chip.
 
-The page draws each note as a line over its days. On a wide screen, each note gets
-its full label, and notes that collide stack in rows. On a phone, the page draws a
-label only when it fits on its own line. The other notes stay as plain lines, and
-the tooltip and the note dialog show their names.
+On the calendar, notes that share a day stack in rows. A name that is too long for its
+strip is cut. Tap the strip to read all of it.
 
 `site/data/notes.json` is a list:
 
@@ -197,11 +196,12 @@ daily cost = kWh that day × (RM of the last bill ÷ kWh of the last bill)
 ```
 
 That rate includes network, capacity, tax and the fixed fee. It is one flat rate, so
-it changes a little when use moves across the 600 kWh tax threshold. "Projected
-bill" is the number from TNB, without changes.
+it changes a little when use moves across the 600 kWh tax threshold. The amount that
+"this bill is heading to" is the number from TNB, without changes.
 
-"This cycle vs last" needs the daily readings of the previous cycle. Where they are
-missing, the page fills the gap from the known total of that cycle and draws a dotted line.
+A "usual" Saturday is the average cost of all Saturdays on record. A day within 15% of
+that is "normal". A day on the calendar is deep orange when it used more than 1.2 times
+the average day.
 
 ## Common tasks
 
@@ -279,11 +279,11 @@ rsync -a --exclude .env --exclude .git --exclude site/data --exclude backups \
 
 | Symptom | Probable cause | Fix |
 |---|---|---|
-| Header pill is amber, "Last update ..." | fetch container stopped, or the TNB login fails | `docker compose logs --tail 20 fetch` |
+| Header text is amber, "Last update ..." | fetch container stopped, or the TNB login fails | `docker compose logs --tail 20 fetch` |
 | Log says `mytnb failed: ...` | wrong password, or the TNB API is down | check `.env`, try again later |
 | Log says `update failed: JSONDecodeError` | `tnb_history.json` is corrupt | restore a backup (see above) |
 | Page says "Can't reach the server" | `web` container is down, or the data file is missing | `docker compose up -d` |
-| Bill history card is empty | the data file is from before bills were added | `docker compose restart fetch` |
+| The strip shows no bills | the data file is from before bills were added | `docker compose restart fetch` |
 
 When the data file is corrupt, the fetcher stops writes on purpose. A fresh start
 would replace the full history with only the last 30 days.
@@ -293,7 +293,7 @@ would replace the full history with only the last 30 days.
 - **Unofficial source.** `python-mytnb` uses the same feed as the myTNB app.
   TNB can change it at any time and break the fetcher. `fetch/Dockerfile` pins the version.
 - **Daily cost is an estimate.** See "How the page calculates cost". The
-  Bill history card shows the real billed amounts.
+  bill amounts above the strip are real, except the open bill, which has a "?".
 - **Backups are on the same disk** as the live file. They protect against a bad
   write, not against a disk failure.
 - **No login on the page.** All people on the home network or the tailnet can open it.
